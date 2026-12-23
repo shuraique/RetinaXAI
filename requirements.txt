@@ -1,0 +1,14 @@
+torch
+torchvision
+timm
+scikit-learn
+pandas
+numpy
+matplotlib
+seaborn
+opencv-python
+grad-cam
+streamlit
+tqdm
+pillow
+kaggle

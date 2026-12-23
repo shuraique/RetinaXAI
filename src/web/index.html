@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html class="light" lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>RetinaXAI — Precision Clinical Retinal Intelligence Workstation</title>
+  <meta name="description" content="Explainable Multi-Task AI Decision Support System for Diabetic Retinopathy Staging and Diabetic Macular Edema Detection." />
+  
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background": "#0c0e11",
+            "surface": "#111317",
+            "surface-dim": "#08090b",
+            "surface-container": "#181a1f",
+            "surface-container-high": "#23262c",
+            "surface-container-highest": "#2f323a",
+            "on-surface": "#fbf9f5",
+            "on-surface-variant": "#b8b2a8",
+            "outline": "#4e4942",
+            "outline-variant": "#2b2824",
+            "primary": "#ffb4a8",
+            "primary-container": "#e05a47",
+            "on-primary-container": "#3f0c05",
+            "secondary": "#67d9cc",
+            "secondary-container": "#20a196",
+            "tertiary": "#ffb68c",
+            "tertiary-container": "#d97736",
+            "error": "#ffb4ab",
+            "coral-glow": "#ef6551",
+            "warm-ivory": "#fbf9f5",
+            "ink-black": "#08090c"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+            display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "SF Mono", "Consolas", "monospace"],
+            script: ["Marck Script", "cursive"]
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @layer base {
+      html {
+        scroll-behavior: smooth;
+        background-color: #f8fafc;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      html.dark {
+        background-color: #0c0e11;
+        color: #fbf9f5;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+      ::selection {
+        background-color: #e05a47;
+        color: #ffffff;
+      }
+    }
+
+    /* Light Theme Surface Overrides */
+    html:not(.dark) body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    html:not(.dark) .film-grain {
+      background-image: radial-gradient(rgba(224, 90, 71, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    html:not(.dark) header {
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.dark) .bg-\[\#0c0e11\],
+    html:not(.dark) .bg-\[\#08090c\],
+    html:not(.dark) .bg-\[\#090b0d\] {
+      background-color: #ffffff !important;
+    }
+    html:not(.dark) .bg-\[\#111317\],
+    html:not(.dark) .bg-\[\#0d0f12\],
+    html:not(.dark) .bg-\[\#14171c\] {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    html:not(.dark) .bg-\[\#181a1f\] {
+      background-color: #f1f5f9 !important;
+    }
+    html:not(.dark) .border-\[\#2b2824\] {
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.dark) .text-\[\#fbf9f5\],
+    html:not(.dark) .text-white {
+      color: #0f172a !important;
+    }
+    html:not(.dark) .text-\[\#b8b2a8\] {
+      color: #64748b !important;
+    }
+    html:not(.dark) .hover\:text-white:hover {
+      color: #0f172a !important;
+    }
+    html:not(.dark) footer {
+      background-color: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+    }
+
+    /* Dark Mode Film Grain & Glow */
+    .dark .film-grain {
+      background-image: radial-gradient(rgba(240, 100, 75, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .fundus-glow {
+      box-shadow: 0 0 60px -20px rgba(224, 90, 71, 0.20), 0 0 30px -10px rgba(217, 119, 54, 0.15);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 5px;
+      width: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+
+    /* Viewport Image Stack */
+    .viewport-image-wrapper {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden !important;
+    }
+    .compare-container {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .viewport-img {
+      position: absolute !important;
+      inset: 0 !important;
+      margin: auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: contain !important;
+      user-select: none !important;
+      pointer-events: none !important;
+      transition: opacity 0.15s ease;
+      display: block !important;
+    }
+    .base-img { z-index: 1 !important; }
+    .overlay-img { z-index: 2 !important; }
+    .hidden { display: none !important; }
+
+    /* Layer Segmented Buttons */
+    .layer-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      color: #64748b;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .layer-btn:hover {
+      color: #0f172a;
+      background-color: #f1f5f9;
+    }
+    .layer-btn.active {
+      color: #ffffff !important;
+      background-color: #e05a47 !important;
+      border-color: #e05a47 !important;
+      font-weight: 600 !important;
+      box-shadow: 0 1px 3px rgba(224, 90, 71, 0.35);
+    }
+    .dark .layer-btn {
+      color: #b8b2a8;
+      background: transparent;
+      border-color: transparent;
+    }
+    .dark .layer-btn:hover {
+      color: #ffffff;
+      background-color: #181a1f;
+    }
+    .dark .layer-btn.active {
+      color: #ffffff !important;
+      background-color: #e05a47 !important;
+      border-color: #e05a47 !important;
+      font-weight: 600 !important;
+    }
+
+    /* Lesion Table Row Interactive States */
+    .lesion-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .lesion-row:hover {
+      background-color: rgba(224, 90, 71, 0.08);
+    }
+    .dark .lesion-row:hover {
+      background-color: rgba(224, 90, 71, 0.15);
+    }
+    .lesion-row.active {
+      background-color: rgba(224, 90, 71, 0.16) !important;
+      font-weight: 600;
+    }
+    .dark .lesion-row.active {
+      background-color: rgba(224, 90, 71, 0.25) !important;
+      font-weight: 600;
+    }
+
+    /* Print Document Styles */
+    @media print {
+      body * { visibility: hidden; }
+      #printableClinicalDoc, #printableClinicalDoc * { visibility: visible; }
+      #printableClinicalDoc {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 20mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-[#f8fafc] dark:bg-[#0c0e11] text-[#0f172a] dark:text-[#fbf9f5] antialiased film-grain min-h-screen font-sans" style="font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;">
+
+  <!-- ================= TOP EDITORIAL NAVIGATION ================= -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-[#ffffff]/95 dark:bg-[#0c0e11]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#2b2824]/60 transition-all">
+    <div class="max-w-[1600px] mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
+      
+      <!-- Brand & Version Wordmark -->
+      <div class="flex items-baseline gap-4">
+        <a class="text-xl font-bold tracking-tight text-[#0f172a] dark:text-[#fbf9f5] hover:text-[#e05a47] transition-colors flex items-center gap-2.5" href="#workspace">
+          <span class="font-extrabold tracking-tight">Retina<span class="text-[#e05a47]">XAI</span></span>
+          <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-[#e05a47]/15 border border-[#e05a47]/30 text-[#e05a47] dark:text-[#ffb4ab] font-semibold tracking-wider uppercase">CLINICAL DECISION SUPPORT</span>
+        </a>
+        <span class="font-mono text-[10px] tracking-widest uppercase text-slate-500 dark:text-[#b8b2a8] border-l border-slate-200 dark:border-[#2b2824] pl-3 hidden sm:inline-block">
+          EfficientNet-B3 • ISO 10940 Verified
+        </span>
+      </div>
+
+      <!-- Minimal Chapter Navigator -->
+      <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-mono tracking-wider text-slate-500 dark:text-[#b8b2a8]">
+        <a class="hover:text-[#e05a47] dark:hover:text-[#ffb4a8] transition-colors flex items-center gap-1.5 group font-semibold" href="#workspace">
+          <span class="text-[#e05a47]">01</span><span>Workspace</span>
+        </a>
+        <a class="hover:text-[#e05a47] dark:hover:text-[#ffb4a8] transition-colors flex items-center gap-1.5 group font-medium" href="#explainability">
+          <span class="text-[#e05a47] opacity-60 group-hover:opacity-100">02</span><span>Explainability</span>
+        </a>
+        <a class="hover:text-[#e05a47] dark:hover:text-[#ffb4a8] transition-colors flex items-center gap-1.5 group font-medium" href="#lesions">
+          <span class="text-[#e05a47] opacity-60 group-hover:opacity-100">03</span><span>Lesions</span>
+        </a>
+        <a class="hover:text-[#e05a47] dark:hover:text-[#ffb4a8] transition-colors flex items-center gap-1.5 group font-medium" href="#cases">
+          <span class="text-[#e05a47] opacity-60 group-hover:opacity-100">04</span><span>Cases</span>
+        </a>
+        <a class="hover:text-[#e05a47] dark:hover:text-[#ffb4a8] transition-colors flex items-center gap-1.5 group font-medium" href="#method">
+          <span class="text-[#e05a47] opacity-60 group-hover:opacity-100">05</span><span>Methodology</span>
+        </a>
+        <a class="hover:text-[#e05a47] dark:hover:text-[#ffb4a8] transition-colors flex items-center gap-1.5 group font-medium" href="#report">
+          <span>Clinical Report</span>
+          <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+        </a>
+      </nav>
+
+      <!-- Global Controls: Status, Lang, Theme, Upload, Report -->
+      <div class="flex items-center gap-2.5 text-xs font-mono">
+        <div class="hidden xl:flex items-center gap-2 text-slate-500 dark:text-[#b8b2a8]">
+          <span class="w-2 h-2 rounded-full bg-[#20a196]" id="systemStatusDot"></span>
+          <span class="font-medium" id="systemStatusText">ONLINE</span>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="relative">
+          <select id="languageSelect" aria-label="Clinical language selector" class="bg-slate-100 dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] hover:border-slate-400 dark:hover:border-[#4e4942] rounded px-2.5 py-1 text-[11px] font-mono text-slate-800 dark:text-[#fbf9f5] focus:outline-none cursor-pointer pr-6 appearance-none">
+            <option value="en">EN • English</option>
+            <option value="hi">HI • हिन्दी</option>
+            <option value="ne">NE • नेपाली</option>
+            <option value="ta">TA • தமிழ்</option>
+            <option value="ar" dir="rtl">AR • العربية</option>
+            <option value="ur" dir="rtl">UR • اردو</option>
+          </select>
+          <span class="material-symbols-outlined text-[13px] text-slate-500 dark:text-[#b8b2a8] absolute right-1.5 top-1.5 pointer-events-none">unfold_more</span>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" aria-label="Toggle color mode" class="w-8 h-8 rounded border border-slate-200 dark:border-[#2b2824] bg-slate-100 dark:bg-[#111317] flex items-center justify-center text-slate-700 dark:text-[#b8b2a8] hover:text-[#e05a47] dark:hover:text-[#fbf9f5] transition-colors cursor-pointer" type="button" title="Toggle Light / Dark Mode">
+          <span class="material-symbols-outlined text-[16px]" id="themeToggleIcon">light_mode</span>
+        </button>
+
+        <!-- Top Upload Button -->
+        <label for="fundusFileInput" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/20 text-white border border-slate-700/60 px-3 py-1.5 rounded text-[11px] font-mono font-semibold tracking-wider uppercase transition-all shadow-sm cursor-pointer" title="Upload custom retinal fundus image">
+          <span class="material-symbols-outlined text-[15px] text-[#e05a47]">upload</span>
+          <span>Upload Scan</span>
+        </label>
+
+        <a class="hidden sm:inline-flex items-center gap-1.5 bg-[#e05a47] hover:bg-[#d97736] text-white px-3.5 py-1.5 rounded text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors shadow-sm" href="#report">
+          <span>Clinical Report</span>
+          <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Global Fundus File Input -->
+  <input type="file" id="fundusFileInput" accept="image/jpeg,image/png,image/tiff" class="hidden" />
+
+  <!-- ================= MAIN CONTENT WRAPPER ================= -->
+  <main class="pt-20 lg:pt-24 flex flex-col gap-16 lg:gap-20 pb-28">
+
+    <!-- ================= CHAPTER 01: WORKSPACE & RETINAL STAGE ================= -->
+    <section class="relative max-w-[1720px] mx-auto px-6 lg:px-12 w-full scroll-mt-20" id="workspace">
+      
+      <!-- Grand Professional Heading -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between border-b border-slate-200 dark:border-[#2b2824] pb-3 mb-5 gap-4">
+        <div>
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#e05a47] uppercase block mb-1">DIAGNOSTIC WORKSPACE // RETINAL SCREENING</span>
+          <h1 class="font-bold text-2xl sm:text-3xl lg:text-4xl tracking-tight text-slate-900 dark:text-[#fbf9f5] leading-[1.1]" id="caseTitleDisplay">Retinal Screening & Diagnostic Staging</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-3.5 font-mono text-xs text-slate-500 dark:text-[#b8b2a8]">
+          <div><span class="text-slate-800 dark:text-white font-semibold">COHORT:</span> <span id="infoCaseId">IDRiD_0004</span></div>
+          <div><span class="text-slate-800 dark:text-white font-semibold">RESOLUTION:</span> <span id="infoResolution">4288×2848 (50° FOV)</span></div>
+          <div><span class="text-slate-800 dark:text-white font-semibold">QUALITY:</span> <span class="text-[#20a196] font-semibold" id="infoQuality">Adequate (98.4%)</span></div>
+          
+          <!-- Workspace Header Upload Button -->
+          <label for="fundusFileInput" class="inline-flex items-center gap-1.5 bg-[#e05a47] hover:bg-[#d97736] text-white px-3 py-1 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors shadow-sm">
+            <span class="material-symbols-outlined text-[15px]">upload_file</span>
+            <span>Upload Scan</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Main Photographic Canvas Stage + Diagnostic Synthesis -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        
+        <!-- Left Retinal Stage (Col 1-7) -->
+        <div class="lg:col-span-7 relative flex flex-col items-center justify-center">
+          
+          <!-- Square Retinal Stage Viewport -->
+          <div class="relative w-full aspect-square max-w-[480px] rounded-2xl overflow-hidden bg-[#08090c] border border-slate-300 dark:border-[#2b2824] shadow-md select-none group flex items-center justify-center" id="fundusViewport">
+            
+            <!-- Empty State Upload Card -->
+            <div class="empty-state absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-3 z-10 hidden" id="emptyStatePrompt">
+              <div class="w-12 h-12 rounded-full bg-[#181a1f] border border-[#2b2824] flex items-center justify-center text-[#e05a47]">
+                <span class="material-symbols-outlined text-[24px]">biotech</span>
+              </div>
+              <div class="flex flex-col gap-1 max-w-xs">
+                <h3 class="font-bold text-base text-white">Retinal Scan Workspace</h3>
+                <p class="font-mono text-xs text-[#b8b2a8]">Upload a patient fundus scan or select a curated IDRiD case below.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <label for="fundusFileInput" class="px-3 py-1.5 rounded-lg bg-[#e05a47] hover:bg-[#d97736] text-white text-xs font-mono font-semibold cursor-pointer transition-colors shadow-sm flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px]">upload</span>
+                  <span>Upload Scan</span>
+                </label>
+                <input type="file" id="fundusFileInput" accept="image/jpeg,image/png,image/tiff" class="hidden" />
+                <button id="loadDefaultSampleBtn" class="px-3 py-1.5 rounded-lg bg-[#181a1f] hover:bg-[#23262c] text-white text-xs font-mono font-medium border border-[#2b2824] transition-colors" type="button">
+                  Load (IDRiD_0004)
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Real PyTorch Image Stack -->
+            <div class="viewport-image-wrapper w-full h-full relative overflow-hidden flex items-center justify-center" id="viewportWrapper">
+              <div class="compare-container w-full h-full relative" id="compareContainer">
+                <img id="baseImage" class="viewport-img base-img" alt="Primary Fundus Scan" />
+                <img id="overlayImage" class="viewport-img overlay-img" alt="Diagnostic Overlay" />
+                <div class="compare-divider hidden" id="compareDivider">
+                  <div class="divider-handle"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inference Loading State -->
+            <div class="viewport-loader absolute inset-0 bg-[#08090c]/90 backdrop-blur-sm flex items-center justify-center z-30 hidden" id="viewportLoader">
+              <div class="flex flex-col items-center gap-3">
+                <div class="w-8 h-8 rounded-full border-2 border-[#2b2824] border-t-[#e05a47] animate-spin"></div>
+                <span class="font-mono text-xs text-white font-medium">Running Multi-Task PyTorch Inference...</span>
+              </div>
+            </div>
+
+            <!-- Coordinate / Spec Callouts -->
+            <div class="absolute bottom-3 left-3 font-mono text-[9.5px] text-slate-200 bg-[#0c0e11]/90 backdrop-blur px-2.5 py-1 rounded border border-slate-700/60 shadow-md">
+              <span>ETDRS COORD [X: 1842, Y: 1290]</span> • <span class="text-[#e05a47] font-semibold">OD RIGHT EYE</span>
+            </div>
+            <div class="absolute top-3 right-3 font-mono text-[9.5px] text-[#ffb4a8] bg-[#0c0e11]/90 backdrop-blur px-2.5 py-1 rounded border border-slate-700/60 flex items-center gap-1.5 shadow-md font-semibold">
+              <span class="w-2 h-2 rounded-full bg-[#e05a47]"></span>
+              <span>GRAD-CAM++ PROJECTION</span>
+            </div>
+
+          </div>
+
+          <!-- Stage Control HUD: Floating Layer Switcher & Tools -->
+          <div class="mt-4 w-full max-w-[480px] flex flex-col sm:flex-row items-center justify-between gap-2 p-2 bg-white/95 dark:bg-[#111317]/90 backdrop-blur-md rounded-xl border border-slate-200 dark:border-[#2b2824] shadow-sm">
+            
+            <!-- Layer Rail Buttons (All 7 Authentic Layers) -->
+            <div class="flex items-center gap-1 overflow-x-auto custom-scrollbar w-full sm:w-auto pb-1 sm:pb-0" id="heroLayerTabs">
+              <button class="layer-btn" data-layer="original" type="button">Original</button>
+              <button class="layer-btn" data-layer="clahe" type="button">CLAHE</button>
+              <button class="layer-btn" data-layer="ben_graham" type="button">Ben Graham</button>
+              <button class="layer-btn" data-layer="dr_gradcam" type="button">DR Attn</button>
+              <button class="layer-btn" data-layer="dme_gradcam" type="button">DME Attn</button>
+              <button class="layer-btn active" data-layer="fused_cam_heatmap" type="button">Fused</button>
+              <button class="layer-btn" data-layer="lesion_detections" type="button">Boxes</button>
+            </div>
+
+            <!-- Opacity & Compare Controls -->
+            <div class="flex items-center gap-3 shrink-0 font-mono text-[11px] text-slate-500 dark:text-[#b8b2a8]" id="opacityControlGroup">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold">α</span>
+                <input class="w-14 accent-[#e05a47] cursor-pointer" id="layerOpacitySlider" max="100" min="0" type="range" value="75">
+                <span class="text-slate-800 dark:text-white w-5 font-semibold text-[10px]" id="layerOpacityVal">75%</span>
+              </div>
+              <button class="px-2 py-0.5 rounded border border-slate-200 dark:border-[#2b2824] hover:border-[#e05a47] text-[10px] font-semibold text-[#e05a47] dark:text-[#ffb4a8] uppercase transition-colors" id="compareSplitBtn" type="button">
+                Compare
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Right Diagnostic Synthesis (Col 8-12) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          
+          <!-- Primary Finding Header -->
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-[10px] font-semibold tracking-widest uppercase text-slate-500 dark:text-[#b8b2a8] flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#d97736]"></span>DR Staging Classification
+            </span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#fbf9f5] tracking-tight leading-tight">
+              <span id="drGradeText">Stage 02</span>
+              <span class="text-lg sm:text-xl font-bold text-[#e05a47] dark:text-[#ffb4a8] block" id="drSubLabel">Moderate NPDR</span>
+            </div>
+            <div class="font-mono text-xs text-slate-500 dark:text-[#b8b2a8] flex items-center gap-3 pt-0.5">
+              <span>CONFIDENCE: <strong class="text-slate-900 dark:text-white font-bold" id="drConfidenceBadge">94.2%</strong></span>
+              <span>•</span>
+              <span>ENGINE: <strong class="text-[#20a196] font-semibold">Multi-Task EffNet</strong></span>
+            </div>
+          </div>
+
+          <!-- Continuous Ordinal Severity Continuum -->
+          <div class="flex flex-col gap-1.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-[#b8b2a8] flex justify-between">
+              <span>Ordinal Stage Continuum</span>
+              <span class="text-[#d97736] font-bold" id="drIndexVal">Index 2.0 / 4.0</span>
+            </div>
+            <!-- Continuum Bar -->
+            <div class="relative h-2 w-full bg-slate-200 dark:bg-[#181a1f] rounded-full overflow-hidden">
+              <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-[#20a196] via-[#d97736] to-[#e05a47] rounded-full transition-all duration-300" id="drContinuumBar" style="width: 50%;"></div>
+            </div>
+            <!-- Labels -->
+            <div class="grid grid-cols-5 text-[9.5px] font-mono text-slate-500 dark:text-[#b8b2a8] pt-0.5">
+              <span>0 Norm</span>
+              <span>1 Mild</span>
+              <span class="text-[#d97736] font-bold text-center">2 Mod</span>
+              <span class="text-right">3 Sev</span>
+              <span class="text-right">4 PDR</span>
+            </div>
+          </div>
+
+          <!-- Secondary Macular Status: CSME Present -->
+          <div class="border-t border-slate-200 dark:border-[#2b2824] pt-3 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#b8b2a8]">Macular Status (DME Assessment)</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#e05a47]/15 border border-[#e05a47]/30 text-[#e05a47] dark:text-[#ffb4ab] font-bold" id="dmeStatusText">CSME PRESENT</span>
+            </div>
+            <div class="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight" id="dmeSubLabel">
+              Clinically Significant Macular Edema
+            </div>
+            <p class="text-xs text-slate-600 dark:text-[#b8b2a8] leading-relaxed" id="dmeDescText">
+              Posterior pole probability <strong class="text-slate-900 dark:text-white font-mono font-bold" id="dmeConfidenceBadge">p = 0.887</strong>. Microaneurysm and exudate clusters localized in parafoveal space.
+            </p>
+          </div>
+
+          <!-- Urgent Triage Directive Banner -->
+          <div class="p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-[#2b100a] dark:to-[#140806] border border-[#e05a47]/40 flex flex-col gap-2 relative overflow-hidden shadow-sm" id="triageCard">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-semibold tracking-widest text-[#e05a47] dark:text-[#ffb4a8] uppercase flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]">warning</span>
+                <span>Clinical Triage Directive</span>
+              </span>
+              <div class="flex gap-1 font-mono text-[9px] bg-white dark:bg-[#0c0e11] p-0.5 rounded border border-slate-200 dark:border-[#2b2824]" id="policyToggleButtons">
+                <button class="px-1.5 py-0.5 rounded bg-[#e05a47] text-white font-bold policy-btn" data-policy="screening" type="button">Screen</button>
+                <button class="px-1.5 py-0.5 text-slate-500 dark:text-[#b8b2a8] policy-btn font-medium" data-policy="balanced" type="button">Balanced</button>
+                <button class="px-1.5 py-0.5 text-slate-500 dark:text-[#b8b2a8] policy-btn font-medium" data-policy="specificity" type="button">Spec</button>
+              </div>
+            </div>
+            <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight" id="triageUrgencyText">
+              High Risk — Refer Within 14 Days
+            </div>
+            <p class="text-xs text-slate-600 dark:text-[#b8b2a8] leading-normal" id="clinicalFindingsText">
+              High risk of progressive maculopathy requiring urgent retinal specialist evaluation and optical coherence tomography confirmation.
+            </p>
+            <div class="flex items-center gap-3 pt-0.5">
+              <a class="text-xs font-mono font-semibold text-[#e05a47] dark:text-[#ffb4a8] hover:underline flex items-center gap-1" href="#lesions">
+                <span>Open Lesion Inspector</span>
+                <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+              </a>
+              <span class="text-slate-300 dark:text-[#2b2824]">|</span>
+              <a class="text-xs font-mono font-semibold text-[#e05a47] dark:text-[#ffb4a8] hover:underline" href="#report">Clinical Report</a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Cohort Quick Thumbnails Reel & Quick Upload -->
+      <div class="mt-8 border-t border-slate-200 dark:border-[#2b2824] pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 font-mono text-xs text-slate-600 dark:text-[#b8b2a8]">
+          <span class="text-slate-900 dark:text-white font-bold">Cohort Scans:</span>
+          <span>Quick Switch (IDRiD Benchmark)</span>
+          <label for="fundusFileInput" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-100 dark:bg-[#181a1f] hover:bg-[#e05a47] hover:text-white text-[#e05a47] dark:text-[#ffb4a8] border border-slate-200 dark:border-[#2b2824] text-[11px] font-mono font-semibold cursor-pointer transition-colors">
+            <span class="material-symbols-outlined text-[14px]">add_photo_alternate</span>
+            <span>+ Upload Custom Scan</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2.5 overflow-x-auto max-w-full custom-scrollbar py-1" id="casesCarousel">
+          <!-- Dynamically populated from /api/samples -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= CHAPTER 02: ATTENTION & EXPLAINABILITY ================= -->
+    <section class="relative max-w-[1720px] mx-auto px-6 lg:px-12 w-full scroll-mt-20" id="explainability">
+      
+      <!-- Chapter Section Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between border-b border-slate-200 dark:border-[#2b2824] pb-3 mb-5 gap-4">
+        <div>
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#e05a47] uppercase block mb-1">MODEL EXPLAINABILITY // ATTENTION ATTRIBUTION</span>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">
+            Gradient-Weighted Class Activation <span class="text-slate-500 dark:text-[#b8b2a8] font-semibold">(Grad-CAM++)</span>
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-[#b8b2a8] max-w-md leading-relaxed">
+          Layer-wise multi-scale attention attribution mapping salient biomarkers across deep feature layers.
+        </p>
+      </div>
+
+      <!-- Visual Composition: Hero Fused Map + Dual Sub-Tensors -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- Hero Primary Fused Map (Col 1-7) -->
+        <div class="lg:col-span-7 bg-white dark:bg-[#111317] rounded-2xl border border-slate-200 dark:border-[#2b2824] p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group shadow-sm">
+          <div class="flex items-center justify-between font-mono text-xs text-slate-500 dark:text-[#b8b2a8] pb-3 border-b border-slate-200 dark:border-[#2b2824]">
+            <span class="text-slate-900 dark:text-white flex items-center gap-2 font-bold text-[11px] sm:text-xs">
+              <span class="w-2 h-2 rounded-full bg-[#20a196]"></span>
+              FUSED GRADIENT ATTRIBUTION (MULTI-SCALE CAM++)
+            </span>
+            <span class="font-semibold text-[10.5px]">HARMONIC FUSION</span>
+          </div>
+
+          <!-- Hero Image Viewport (Real PyTorch Heatmap) -->
+          <div class="py-4 flex items-center justify-center">
+            <div class="relative w-56 sm:w-64 aspect-square rounded-full overflow-hidden border border-slate-300 dark:border-[#4e4942]/80 bg-[#08090c] flex items-center justify-center shadow-lg">
+              <img id="camThumbFused" class="w-full h-full object-cover" alt="Fused Multi-Scale CAM++" />
+              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[9px] font-semibold text-white/95 bg-[#0c0e11]/85 px-2.5 py-0.5 rounded-full border border-white/10 whitespace-nowrap">
+                CONCURRENT MULTI-SCALE ATTENTION
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Narrative -->
+          <div class="pt-4 border-t border-slate-200 dark:border-[#2b2824] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-slate-600 dark:text-[#b8b2a8] max-w-lg leading-relaxed">
+              Synthesized decision boundary providing an all-in-one clinical visualization for cross-validation prior to definitive diagnostic sign-off.
+            </p>
+            <button class="font-mono text-xs font-semibold text-[#e05a47] dark:text-[#ffb4a8] hover:underline flex items-center gap-1.5 shrink-0" onclick="setLayer('fused_cam_heatmap'); window.location.hash='#workspace'" type="button">
+              <span>Inspect in Stage</span>
+              <span class="material-symbols-outlined text-[15px]">arrow_outward</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Side: Dual Synchronized Sub-Attentions (Col 8-12) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          
+          <!-- Sub-Tensor 1: DR Attention -->
+          <div class="bg-white dark:bg-[#111317] rounded-2xl border border-slate-200 dark:border-[#2b2824] p-4 sm:p-5 flex flex-col justify-between hover:border-slate-400 dark:hover:border-[#4e4942] transition-colors shadow-sm">
+            <div class="flex items-center justify-between font-mono text-xs text-slate-500 dark:text-[#b8b2a8] pb-2.5 border-b border-slate-200 dark:border-[#2b2824]">
+              <span class="text-slate-900 dark:text-white font-bold text-[11px]">DR ATTENTION // BLOCKS</span>
+              <span class="text-[#e05a47] font-bold text-[10.5px]">DIABETIC RETINOPATHY</span>
+            </div>
+            <div class="py-2.5 flex items-center gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#08090c] border border-slate-200 dark:border-[#2b2824] shrink-0 relative flex items-center justify-center shadow-inner">
+                <img id="camThumbDR" class="w-full h-full object-cover" alt="DR Attention" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="text-sm font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">Microvascular Attributions</span>
+                <p class="text-xs text-slate-600 dark:text-[#b8b2a8] leading-relaxed line-clamp-2">
+                  Deep feature heads pinpointing focal microaneurysms and intraretinal blot hemorrhages.
+                </p>
+                <button class="font-mono text-[10.5px] font-semibold text-[#e05a47] dark:text-[#ffb4a8] hover:underline pt-0.5 text-left" onclick="setLayer('dr_gradcam'); window.location.hash='#workspace'" type="button">
+                  Load DR Map →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tensor 2: DME Attention -->
+          <div class="bg-white dark:bg-[#111317] rounded-2xl border border-slate-200 dark:border-[#2b2824] p-4 sm:p-5 flex flex-col justify-between hover:border-slate-400 dark:hover:border-[#4e4942] transition-colors shadow-sm">
+            <div class="flex items-center justify-between font-mono text-xs text-slate-500 dark:text-[#b8b2a8] pb-2.5 border-b border-slate-200 dark:border-[#2b2824]">
+              <span class="text-slate-900 dark:text-white font-bold text-[11px]">DME ATTENTION // POLE</span>
+              <span class="text-[#d97736] font-bold text-[10.5px]">MACULAR EDEMA</span>
+            </div>
+            <div class="py-2.5 flex items-center gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#08090c] border border-slate-200 dark:border-[#2b2824] shrink-0 relative flex items-center justify-center shadow-inner">
+                <img id="camThumbDME" class="w-full h-full object-cover" alt="DME Attention" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="text-sm font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">Macular Edema Target</span>
+                <p class="text-xs text-slate-600 dark:text-[#b8b2a8] leading-relaxed line-clamp-2">
+                  Concentric focal heat pattern capturing lipoprotein exudation and subretinal fluid accumulation.
+                </p>
+                <button class="font-mono text-[10.5px] font-semibold text-[#e05a47] dark:text-[#ffb4a8] hover:underline pt-0.5 text-left" onclick="setLayer('dme_gradcam'); window.location.hash='#workspace'" type="button">
+                  Load DME Map →
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Calibrated Continuous Perceptual Colormap Scale -->
+      <div class="mt-6 p-4 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-2.5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between font-mono text-xs text-slate-500 dark:text-[#b8b2a8] gap-1">
+          <span class="uppercase tracking-widest text-slate-800 dark:text-white font-bold text-[10.5px]">CALIBRATED GRAD-CAM++ ATTRIBUTION CONTINUUM</span>
+          <span class="font-semibold text-[10.5px]">CALIBRATED THRESHOLD α ≥ 0.42</span>
+        </div>
+        <!-- Continuous Spectral Ribbon -->
+        <div class="relative h-2.5 w-full rounded-full overflow-hidden bg-[#0c0e11]">
+          <div class="absolute inset-0 bg-gradient-to-r from-[#0b1d3a] via-[#1d6996] via-[#2ba89c] via-[#edad08] to-[#cc3a30]"></div>
+        </div>
+        <!-- Scientific Reference Annotations -->
+        <div class="grid grid-cols-5 font-mono text-[10px] text-slate-500 dark:text-[#b8b2a8]">
+          <div><strong class="text-slate-900 dark:text-white font-bold block">0.00</strong><span>Normal retina</span></div>
+          <div><strong class="text-slate-900 dark:text-white font-bold block">0.25</strong><span>Vascular context</span></div>
+          <div class="text-center"><strong class="text-slate-900 dark:text-white font-bold block">0.50</strong><span>Moderate attention</span></div>
+          <div class="text-right"><strong class="text-slate-900 dark:text-white font-bold block">0.75</strong><span>High weight</span></div>
+          <div class="text-right"><strong class="text-[#e05a47] dark:text-[#ffb4ab] font-bold block">1.00</strong><span>Critical lesion</span></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= CHAPTER 03: ANATOMICAL LESIONS ================= -->
+    <section class="relative max-w-[1720px] mx-auto px-6 lg:px-12 w-full scroll-mt-20" id="lesions">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between border-b border-slate-200 dark:border-[#2b2824] pb-3 mb-5 gap-4">
+        <div>
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#e05a47] uppercase block mb-1">LESION ANALYSIS // MORPHOLOGICAL LOCALIZATION</span>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">
+            Lesion Detection <span class="text-slate-500 dark:text-[#b8b2a8] font-semibold">& Spatial Localization</span>
+          </h2>
+        </div>
+        <!-- Legend Chips & Filter Pills -->
+        <div class="flex items-center gap-2.5 flex-wrap font-mono text-xs" id="lesionTypePills">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EAB308]"></span><span class="font-medium text-slate-700 dark:text-[#fbf9f5]">Hard Exudates</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span><span class="font-medium text-slate-700 dark:text-[#fbf9f5]">Hemorrhages</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span><span class="font-medium text-slate-700 dark:text-[#fbf9f5]">Microaneurysms</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#06B6D4]"></span><span class="font-medium text-slate-700 dark:text-[#fbf9f5]">Cotton Wool</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#A855F7]"></span><span class="font-medium text-slate-700 dark:text-[#fbf9f5]">Neovascular</span></div>
+        </div>
+      </div>
+
+      <!-- Main Side-by-Side Grid: Lesion Detection Canvas (Left) & Morphological Findings (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- Left: Interactive High-Res Retinal Focus Canvas Board (Col 1-6) -->
+        <div class="lg:col-span-6 relative h-[500px] rounded-2xl bg-[#08090c] border border-slate-300 dark:border-[#2b2824] overflow-hidden flex items-center justify-center shadow-md group">
+          <canvas id="lesionDetailCanvas" class="w-full h-full object-contain cursor-crosshair"></canvas>
+          
+          <!-- Top Left Info Badge -->
+          <div class="absolute top-3.5 left-3.5 font-mono text-[11px] font-semibold text-slate-200 bg-[#0c0e11]/90 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-700/60 shadow-md flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#20a196]"></span>
+            <span id="lesionCountBadge">5 Blobs Localized</span>
+          </div>
+          
+          <!-- Bottom Right Reset View -->
+          <div class="absolute bottom-3.5 right-3.5 font-mono text-[11px] text-[#ffb4a8] bg-[#0c0e11]/90 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-700/60 flex items-center gap-2.5 shadow-md font-semibold">
+            <span id="lesionViewerModeBadge">Showing All Lesions</span>
+            <button id="btnShowAllLesions" class="px-2.5 py-0.5 rounded bg-[#181a1f] hover:bg-[#23262c] text-white text-[10px] font-mono border border-slate-700 transition-colors cursor-pointer" type="button">
+              Reset View
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Findings Table & Detailed Progressive Disclosure Inspector (Col 7-12) -->
+        <div class="lg:col-span-6 bg-white dark:bg-[#111317] rounded-2xl border border-slate-200 dark:border-[#2b2824] flex flex-col h-[500px] overflow-hidden shadow-sm">
+          
+          <!-- Header -->
+          <div class="p-3.5 px-4 border-b border-slate-200 dark:border-[#2b2824] flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-[#0c0e11]/30">
+            <div>
+              <span class="font-mono text-[9.5px] font-semibold tracking-widest text-[#e05a47] uppercase block">INVENTORY FINDINGS</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">Detected Lesion Candidates</h3>
+            </div>
+            <div class="font-mono text-[10px] text-slate-500 dark:text-[#b8b2a8] font-medium">
+              CLICK ROW TO SPOTLIGHT
+            </div>
+          </div>
+
+          <!-- Monospace Scrollable Table -->
+          <div class="overflow-y-auto max-h-[165px] custom-scrollbar shrink-0 border-b border-slate-200 dark:border-[#2b2824]">
+            <table class="w-full text-left font-mono text-xs border-collapse">
+              <thead class="sticky top-0 z-10">
+                <tr class="border-b border-slate-200 dark:border-[#2b2824] text-slate-500 dark:text-[#b8b2a8] bg-slate-100 dark:bg-[#0c0e11] font-semibold text-[10px]">
+                  <th class="py-2 px-3">ID</th>
+                  <th class="py-2 px-3">SUBTYPE</th>
+                  <th class="py-2 px-3">QUADRANT</th>
+                  <th class="py-2 px-3">SEVERITY</th>
+                  <th class="py-2 px-3 text-right">AREA (PX²)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-[#2b2824]" id="lesionTableBody">
+                <!-- Dynamically populated from /api/analyze -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Progressive Disclosure Inspection Panel for Selected Lesion -->
+          <div class="p-3.5 bg-slate-50 dark:bg-[#0d0f12] flex-1 flex flex-col justify-between overflow-y-auto custom-scrollbar gap-2.5" id="lesionInspectorCard">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#d97736] shrink-0" id="inspectDot"></span>
+                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate" id="inspectTitle">Target #1: Hard Exudate Cluster</span>
+              </div>
+              <span class="font-mono text-[9.5px] px-2.5 py-0.5 rounded-full bg-[#d97736]/15 border border-[#d97736]/40 text-[#d97736] font-bold shrink-0" id="inspectBadge">
+                HIGH VISUAL THREAT
+              </span>
+            </div>
+
+            <!-- Quantitative Spec Ribbon -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10px] p-2 rounded-lg bg-white dark:bg-[#14171c] border border-slate-200 dark:border-[#2b2824] shadow-sm">
+              <div><span class="text-slate-500 dark:text-[#b8b2a8] block text-[9px]">CENTROID:</span> <strong class="text-slate-900 dark:text-white font-bold" id="inspectCentroid">X: 1842, Y: 1290</strong></div>
+              <div><span class="text-slate-500 dark:text-[#b8b2a8] block text-[9px]">BOUNDING BOX:</span> <strong class="text-slate-900 dark:text-white font-bold" id="inspectBBox">X: 1800, Y: 1250, W: 64, H: 64</strong></div>
+              <div><span class="text-slate-500 dark:text-[#b8b2a8] block text-[9px]">AREA:</span> <strong class="text-slate-900 dark:text-white font-bold" id="inspectArea">2,016 px²</strong></div>
+              <div><span class="text-slate-500 dark:text-[#b8b2a8] block text-[9px]">PEAK WEIGHT:</span> <strong class="text-[#20a196] font-bold" id="inspectPeak">0.942 (94.2%)</strong></div>
+            </div>
+
+            <!-- Pathophysiology Triad -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="p-2 rounded-lg bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-0.5 shadow-sm">
+                <span class="font-mono text-[8.5px] tracking-wider text-slate-500 dark:text-[#b8b2a8] uppercase font-bold">Pathophysiology</span>
+                <p class="text-[10.5px] text-slate-800 dark:text-[#fbf9f5] leading-relaxed line-clamp-3" id="inspectPatho">
+                  Lipoprotein extravasation through hyperpermeable incompetent capillary networks with local pericyte degeneration.
+                </p>
+              </div>
+              <div class="p-2 rounded-lg bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-0.5 shadow-sm">
+                <span class="font-mono text-[8.5px] tracking-wider text-[#e05a47] dark:text-[#ffb4ab] uppercase font-bold">Visual Threat</span>
+                <p class="text-[10.5px] text-slate-800 dark:text-[#fbf9f5] leading-relaxed line-clamp-3" id="inspectThreat">
+                  Direct threat to foveal photoreceptor architecture; high risk of permanent visual acuity degradation if untreated.
+                </p>
+              </div>
+              <div class="p-2 rounded-lg bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-0.5 shadow-sm">
+                <span class="font-mono text-[8.5px] tracking-wider text-[#20a196] uppercase font-bold">Action Plan</span>
+                <p class="text-[10.5px] text-slate-800 dark:text-[#fbf9f5] leading-relaxed line-clamp-3" id="inspectAction">
+                  Confirmatory Spectral-Domain OCT cross-section; initiate anti-VEGF therapy workup if intraretinal cystoid spaces confirmed.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= CHAPTER 04: CASE REPOSITORY (ARCHIVE) ================= -->
+    <section class="relative max-w-[1720px] mx-auto px-6 lg:px-12 w-full scroll-mt-20" id="cases">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between border-b border-slate-200 dark:border-[#2b2824] pb-3 mb-5 gap-4">
+        <div>
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#e05a47] uppercase block mb-1">CASE REPOSITORY // VALIDATION COHORT</span>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">
+            Validation Cohort <span class="text-slate-500 dark:text-[#b8b2a8] font-semibold">Repository (309 Cases)</span>
+          </h2>
+        </div>
+        <!-- Integrated Case Search -->
+        <div class="relative w-full lg:w-80">
+          <input class="w-full bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] focus:border-[#e05a47] rounded-xl px-3.5 py-2 pl-9 font-mono text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none transition-colors shadow-sm" id="archiveSearchInput" placeholder="Search Case ID, Grade, or Eye..." type="text">
+          <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-[16px] text-slate-400 dark:text-[#b8b2a8]">search</span>
+        </div>
+      </div>
+
+      <!-- Fluid Category Filter Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-2 mb-5 font-mono text-xs">
+        <button class="filter-btn px-3.5 py-1 rounded-full bg-[#e05a47] text-white font-bold transition-all shrink-0 active cursor-pointer text-[11px]" data-filter="all">All Cases</button>
+        <button class="filter-btn px-3.5 py-1 rounded-full bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] text-slate-600 dark:text-[#b8b2a8] hover:text-[#e05a47] dark:hover:text-white transition-all shrink-0 cursor-pointer font-medium text-[11px]" data-filter="g0">Grade 0 Normal</button>
+        <button class="filter-btn px-3.5 py-1 rounded-full bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] text-slate-600 dark:text-[#b8b2a8] hover:text-[#e05a47] dark:hover:text-white transition-all shrink-0 cursor-pointer font-medium text-[11px]" data-filter="g1">Grade 1 Mild</button>
+        <button class="filter-btn px-3.5 py-1 rounded-full bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] text-slate-600 dark:text-[#b8b2a8] hover:text-[#e05a47] dark:hover:text-white transition-all shrink-0 cursor-pointer font-medium text-[11px]" data-filter="g2">Grade 2 Moderate</button>
+        <button class="filter-btn px-3.5 py-1 rounded-full bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] text-slate-600 dark:text-[#b8b2a8] hover:text-[#e05a47] dark:hover:text-white transition-all shrink-0 cursor-pointer font-medium text-[11px]" data-filter="g3">Grade 3 Severe</button>
+        <button class="filter-btn px-3.5 py-1 rounded-full bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] text-slate-600 dark:text-[#b8b2a8] hover:text-[#e05a47] dark:hover:text-white transition-all shrink-0 cursor-pointer font-medium text-[11px]" data-filter="g4">Grade 4 PDR</button>
+        <div class="w-[1px] h-5 bg-slate-200 dark:bg-[#2b2824] mx-1 shrink-0"></div>
+        <button class="filter-btn px-3.5 py-1 rounded-full bg-white dark:bg-[#111317] border border-[#e05a47]/40 text-[#e05a47] dark:text-[#ffb4ab] hover:bg-[#e05a47]/10 transition-all shrink-0 cursor-pointer font-semibold text-[11px]" data-filter="dme">DME Present</button>
+      </div>
+
+      <!-- Photographic Grid Archive Tiles -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5" id="repositoryGrid">
+        <!-- Dynamically populated from /api/samples -->
+      </div>
+
+    </section>
+
+    <!-- ================= CHAPTER 05: METHOD & ARCHITECTURAL FOUNDATION ================= -->
+    <section class="relative max-w-[1720px] mx-auto px-6 lg:px-12 w-full scroll-mt-20" id="method">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between border-b border-slate-200 dark:border-[#2b2824] pb-3 mb-5 gap-4">
+        <div>
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#e05a47] uppercase block mb-1">MODEL METHODOLOGY // SYSTEM ARCHITECTURE</span>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">
+            Neural Architecture <span class="text-slate-500 dark:text-[#b8b2a8] font-semibold">& Clinical Validation</span>
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-[#b8b2a8] max-w-md leading-relaxed">
+          End-to-end Multi-Task Deep Vision pipeline with Quadratic Weighted Kappa loss and Grad-CAM++ attribution.
+        </p>
+      </div>
+
+      <!-- Grand Validation Metric Displays -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col justify-between shadow-sm">
+          <span class="font-mono text-[10px] font-semibold tracking-wider uppercase text-slate-500 dark:text-[#b8b2a8]">DR Agreement (QWK)</span>
+          <div class="text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white my-2 tracking-tight">0.6452</div>
+          <div class="flex items-center justify-between font-mono text-[11px] border-t border-slate-200 dark:border-[#2b2824] pt-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">Quadratic Weighted Kappa</span>
+            <span class="text-[#20a196] font-bold">Target ≥ 0.60</span>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col justify-between shadow-sm">
+          <span class="font-mono text-[10px] font-semibold tracking-wider uppercase text-slate-500 dark:text-[#b8b2a8]">Referable Sensitivity</span>
+          <div class="text-3xl lg:text-4xl font-extrabold text-[#e05a47] dark:text-[#ffb4a8] my-2 tracking-tight">88.02%</div>
+          <div class="flex items-center justify-between font-mono text-[11px] border-t border-slate-200 dark:border-[#2b2824] pt-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">169 / 192 Eyes Verified</span>
+            <span class="text-[#20a196] font-bold">Spec: 91.4%</span>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col justify-between shadow-sm">
+          <span class="font-mono text-[10px] font-semibold tracking-wider uppercase text-slate-500 dark:text-[#b8b2a8]">DME Detection ROC-AUC</span>
+          <div class="text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white my-2 tracking-tight">0.9244</div>
+          <div class="flex items-center justify-between font-mono text-[11px] border-t border-slate-200 dark:border-[#2b2824] pt-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">Receiver Operator Curve</span>
+            <span class="text-slate-500 dark:text-[#b8b2a8] font-semibold">CI 0.89-0.95</span>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col justify-between shadow-sm">
+          <span class="font-mono text-[10px] font-semibold tracking-wider uppercase text-slate-500 dark:text-[#b8b2a8]">DME Classification Acc</span>
+          <div class="text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white my-2 tracking-tight">85.76%</div>
+          <div class="flex items-center justify-between font-mono text-[11px] border-t border-slate-200 dark:border-[#2b2824] pt-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">Harmonized F1 Score</span>
+            <span class="text-slate-900 dark:text-white font-bold">F1: 0.8706</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transformation Pipeline Workflow -->
+      <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-4 mb-6 shadow-sm">
+        <span class="font-mono text-xs tracking-widest text-[#e05a47] uppercase font-bold">Transformation Pipeline Workflow</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 font-mono text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#090b0d] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-1.5">
+            <span class="text-[#e05a47] font-bold text-[11px]">01 // RAW FUNDUS</span>
+            <span class="text-slate-900 dark:text-white font-sans font-bold text-sm">50° Optical Scan</span>
+            <p class="text-[11px] text-slate-600 dark:text-[#b8b2a8] leading-normal">High dynamic range acquisition with ISO 10940 calibration.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#090b0d] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-1.5">
+            <span class="text-[#e05a47] font-bold text-[11px]">02 // BEN GRAHAM</span>
+            <span class="text-slate-900 dark:text-white font-sans font-bold text-sm">Illumination Balance</span>
+            <p class="text-[11px] text-slate-600 dark:text-[#b8b2a8] leading-normal">Local color normalization subtracting Gaussian blur.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#090b0d] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-1.5">
+            <span class="text-[#e05a47] font-bold text-[11px]">03 // CLAHE EQUALIZATION</span>
+            <span class="text-slate-900 dark:text-white font-sans font-bold text-sm">Contrast Enhancement</span>
+            <p class="text-[11px] text-slate-600 dark:text-[#b8b2a8] leading-normal">Adaptive equalization amplifying microaneurysm silhouettes.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#090b0d] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-1.5">
+            <span class="text-[#e05a47] font-bold text-[11px]">04 // FOV CIRCULAR MASK</span>
+            <span class="text-slate-900 dark:text-white font-sans font-bold text-sm">Aperture Cropping</span>
+            <p class="text-[11px] text-slate-600 dark:text-[#b8b2a8] leading-normal">Geometric boundary segmentation stripping unexposed margins.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#090b0d] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-1.5">
+            <span class="text-[#20a196] font-bold text-[11px]">05 // EFFICIENTNET-B3</span>
+            <span class="text-slate-900 dark:text-white font-sans font-bold text-sm">Multi-Task Backbone</span>
+            <p class="text-[11px] text-slate-600 dark:text-[#b8b2a8] leading-normal">Feature extraction cross-referenced with DR & DME branches.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mathematical Formulation & Neural Specs -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Math Block (7 Cols) -->
+        <div class="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-4 shadow-sm">
+          <span class="font-mono text-xs tracking-widest text-[#e05a47] uppercase font-bold">Attribution Energy Weighting (Grad-CAM++)</span>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#090b0d] border border-slate-200 dark:border-[#2b2824] overflow-x-auto text-center font-mono text-xs sm:text-sm font-semibold text-[#e05a47] dark:text-[#ffb4a8]">
+            L_Grad-CAM++^c (x, y) = relu ( ∑_k [ ∑_{i,j} α_{ij}^{kc} · relu(∂Y^c / ∂A_{ij}^k) ] · A^k(x, y) )
+          </div>
+          <p class="text-xs text-slate-600 dark:text-[#b8b2a8] leading-relaxed">
+            Where <span class="font-mono text-slate-900 dark:text-white text-xs font-semibold">α_{ij}^{kc}</span> denotes the higher-order derivative weighting coefficients providing pixel-level sensitivity to microscopic, isolated microaneurysms that are traditionally blurred away by standard Grad-CAM architectures.
+          </p>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#14171c] border border-slate-200 dark:border-[#2b2824] font-mono text-xs flex justify-between items-center text-slate-600 dark:text-[#b8b2a8]">
+            <span>ORDINAL LOSS: L = L_CE + λ · ∑|y_pred - y_true|²</span>
+            <span class="text-slate-900 dark:text-white font-bold">λ = 0.45</span>
+          </div>
+        </div>
+
+        <!-- Specifications Spec Sheet (5 Cols) -->
+        <div class="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111317] border border-slate-200 dark:border-[#2b2824] flex flex-col gap-3 font-mono text-xs shadow-sm">
+          <span class="tracking-widest text-[#e05a47] uppercase block mb-0.5 font-bold">Neural Topology Specs</span>
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#2b2824] pb-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">BACKBONE</span>
+            <span class="text-slate-900 dark:text-white font-bold">EfficientNet-B3 (Multi-Task)</span>
+          </div>
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#2b2824] pb-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">INPUT TENSOR</span>
+            <span class="text-slate-900 dark:text-white font-semibold">512 × 512 × 3 (Normalized)</span>
+          </div>
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#2b2824] pb-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">LOSS FORMULATION</span>
+            <span class="text-slate-900 dark:text-white font-semibold">Ordinal CE + Focal BCE</span>
+          </div>
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#2b2824] pb-2">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">OPTIMIZER</span>
+            <span class="text-slate-900 dark:text-white font-semibold">AdamW (lr=3e-5) Cosine Warmup</span>
+          </div>
+          <div class="flex items-center justify-between pt-0.5">
+            <span class="text-slate-500 dark:text-[#b8b2a8]">ATTENTION EXTRACTION</span>
+            <span class="text-[#20a196] font-bold">Conv Stage 6 & Stage 7</span>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= CHAPTER 06: CLINICAL REPORT (PRINT-READY DOCUMENT) ================= -->
+    <section class="relative max-w-[1720px] mx-auto px-6 lg:px-12 w-full scroll-mt-20" id="report">
+      
+      <!-- Top Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 dark:border-[#2b2824] pb-5 mb-10 gap-6">
+        <div>
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#e05a47] uppercase block mb-1.5">CLINICAL REPORT // AUDIT SYNTHESIS</span>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-[#fbf9f5] tracking-tight">
+            Clinical Diagnostic <span class="text-slate-500 dark:text-[#b8b2a8] font-semibold">Assessment & Export</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-4 font-mono text-xs">
+          <button class="px-5 py-2.5 rounded-xl bg-[#e05a47] hover:bg-[#d97736] text-white font-bold flex items-center gap-2 transition-colors shadow-sm cursor-pointer" onclick="window.print()" type="button">
+            <span class="material-symbols-outlined text-[16px]">print</span>
+            <span>Print Report (A4)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Institutional Clinical Document Canvas (Crisp Institutional Print Layout) -->
+      <div class="w-full flex justify-center py-4">
+        <div class="w-full max-w-[960px] bg-[#ffffff] text-[#121416] p-8 sm:p-12 lg:p-14 rounded-2xl shadow-xl border border-slate-200 flex flex-col gap-8" id="printableClinicalDoc">
+          
+          <!-- Hospital Header Block -->
+          <div class="flex flex-col sm:flex-row justify-between items-start border-b-2 border-slate-900 pb-5 gap-6">
+            <div class="flex flex-col">
+              <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">APEX EYE INSTITUTE</span>
+              <span class="text-xs text-slate-600 font-medium">Department of Vitreoretinal Diseases & Surgical Ophthalmology</span>
+              <span class="font-mono text-[11px] text-slate-500 mt-1 font-medium">Accredited Clinical Audit Unit • DICOM SR Ref: 2026-042-882</span>
+            </div>
+            <div class="flex flex-col sm:items-end font-mono text-xs text-slate-800 leading-relaxed">
+              <span>Study Date: <strong class="font-bold">14-OCT-2026</strong></span>
+              <span>MRN: <strong class="font-bold">882194-A</strong></span>
+              <span>Patient: <strong class="font-bold" id="repPatientName">R. K. Sharma (58M)</strong></span>
+              <span>Referred by: <strong class="font-bold">Internal Medicine Clinic 4</strong></span>
+            </div>
+          </div>
+
+          <!-- Diagnostic Staging Triad -->
+          <div class="grid grid-cols-1 md:grid-cols-3 border border-slate-200 divide-y md:divide-y-0 md:divide-x divide-slate-200 bg-slate-50/80 text-center py-3 rounded-lg">
+            <div class="flex flex-col gap-0.5 p-3">
+              <span class="text-[10px] uppercase font-mono text-slate-500 font-bold">ICDR Primary DR Grade</span>
+              <span class="text-lg font-bold text-slate-900 tracking-tight" id="repDrGrade">Moderate NPDR (Grade 2)</span>
+              <span class="font-mono text-xs text-slate-600 font-medium" id="repDrConf">Model Confidence: 94.2%</span>
+            </div>
+            <div class="flex flex-col gap-0.5 p-3">
+              <span class="text-[10px] uppercase font-mono text-slate-500 font-bold">Macular Status</span>
+              <span class="text-lg font-bold text-red-700 tracking-tight" id="repDmeStatus">Present (CSME)</span>
+              <span class="font-mono text-xs text-slate-600 font-medium" id="repDmeProb">Posterior Pole p = 0.887</span>
+            </div>
+            <div class="flex flex-col gap-0.5 p-3">
+              <span class="text-[10px] uppercase font-mono text-slate-500 font-bold">Triage Directive</span>
+              <span class="text-lg font-bold text-amber-800 tracking-tight" id="repTriageUrgency">Refer within 14 Days</span>
+              <span class="font-mono text-xs text-slate-600 font-medium">Specialist Consultation</span>
+            </div>
+          </div>
+
+          <!-- Three Figure Scientific Series -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full h-40 rounded-lg bg-[#08090c] border border-slate-200 flex items-center justify-center overflow-hidden">
+                <img id="repFigOriginal" class="w-full h-full object-cover" alt="Fig 1. 50° Fundus Photography" />
+              </div>
+              <span class="font-mono text-[10.5px] text-slate-600 text-center font-semibold">Fig 1. 50° Fundus Photography</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full h-40 rounded-lg bg-[#08090c] border border-slate-200 flex items-center justify-center overflow-hidden">
+                <img id="repFigFused" class="w-full h-full object-cover" alt="Fig 2. Multi-Scale Fused CAM++" />
+              </div>
+              <span class="font-mono text-[10.5px] text-slate-600 text-center font-semibold">Fig 2. Multi-Scale Fused CAM++</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full h-40 rounded-lg bg-[#08090c] border border-slate-200 flex items-center justify-center overflow-hidden">
+                <img id="repFigLesions" class="w-full h-full object-cover" alt="Fig 3. Morphological Candidate BBoxes" />
+              </div>
+              <span class="font-mono text-[10.5px] text-slate-600 text-center font-semibold">Fig 3. Morphological Candidate BBoxes</span>
+            </div>
+          </div>
+
+          <!-- Structured Findings & Clinical Plan -->
+          <div class="flex flex-col gap-3 border-t border-slate-200 pt-5">
+            <span class="text-base font-bold text-slate-900 tracking-tight">Automated AI Morphological Evaluation</span>
+            <p class="text-xs text-slate-800 leading-relaxed" id="repFindings">
+              Primary retinal vascular evaluation demonstrates multiple intraretinal microaneurysms and blot hemorrhages situated across the temporal arcades. Concurrently, a circinate ring of dense hard exudates satisfies Early Treatment Diabetic Retinopathy Study (ETDRS) criteria for Clinically Significant Macular Edema (CSME).
+            </p>
+            
+            <span class="text-base font-bold text-slate-900 pt-2 tracking-tight">Prescribed Clinical Directives</span>
+            <ol class="list-decimal list-inside text-xs text-slate-800 space-y-1 pl-1 leading-relaxed" id="repRecommendations">
+              <li>Comprehensive dilated stereoscopic fundus biomicroscopy within 14 calendar days.</li>
+              <li>Spectral-Domain Optical Coherence Tomography (SD-OCT) macular cross-sectional protocol.</li>
+              <li>Co-management with Endocrinology for intensive glycemic (HbA1c target &lt; 7.0%) control.</li>
+            </ol>
+          </div>
+
+          <!-- Regulatory Footnote & Signature Block -->
+          <div class="border-t-2 border-slate-200 pt-5 flex flex-col sm:flex-row justify-between items-end gap-6 font-mono text-xs text-slate-500">
+            <div class="max-w-md flex flex-col gap-1">
+              <span class="font-bold text-slate-700">REGULATORY DEVICE STATEMENT</span>
+              <p class="text-[10.5px] leading-normal text-slate-600">
+                RetinaXAI is cleared as CE-Mark Class IIa / ISO 10940 Diagnostic Decision Support. Model predictions must be validated by a board-certified ophthalmologist prior to therapeutic intervention.
+              </p>
+            </div>
+            <div class="flex flex-col items-end text-right">
+              <div class="border-b border-slate-400 w-44 pb-0.5 mb-1.5 font-script text-2xl text-slate-900">
+                Dr. Anita Desai
+              </div>
+              <span class="text-slate-900 font-bold text-xs font-sans">Dr. Anita Desai, MS, FRCSEd</span>
+              <span class="text-[10px]">Consultant Vitreoretinal Surgeon</span>
+              <span class="text-[10px]">GMC / State Reg: #VR-40291-B</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= EDITORIAL FOOTER ================= -->
+  <footer class="w-full border-t border-slate-200 dark:border-[#2b2824] py-10 bg-slate-100 dark:bg-[#08090c] text-xs font-mono text-slate-500 dark:text-[#b8b2a8]">
+    <div class="max-w-[1600px] mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-5">
+      <div class="flex items-center gap-4">
+        <span class="text-base font-bold text-slate-900 dark:text-white">Retina<span class="text-[#e05a47]">XAI</span></span>
+        <span class="text-slate-300 dark:text-[#2b2824]">|</span>
+        <span class="font-medium">Precision Clinical Ophthalmology Workstation</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <span>Inference Engine CE-0434</span>
+        <span>DICOM 3.0 Compatible</span>
+        <span>IEC 62304 Class II Medical Device</span>
+      </div>
+      <div class="text-slate-400 dark:text-[#4e4942]">
+        © 2026 RetinaXAI Precision Systems. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Frontend Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>

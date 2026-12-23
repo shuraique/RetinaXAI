@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+.venv/
+env/
+venv/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints*/
+
+# Data & Output weights
+data/raw/images/
+data/processed/
+outputs/checkpoints/*.pth
+outputs/gradcam_samples/*.png
+outputs/figures/*.png
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

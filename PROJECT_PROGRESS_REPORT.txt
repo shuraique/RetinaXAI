@@ -1,0 +1,199 @@
+========================================================================================
+RETINAXAI: MASTER PROGRESS & TECHNICAL REPORT
+Explainable Multi-Task Deep Learning for Simultaneous Diabetic Retinopathy Staging 
+& Diabetic Macular Edema Detection
+Final Year Project | Review 1 Stage | September 2026
+========================================================================================
+
+1. PROJECT OVERVIEW & CLINICAL SIGNIFICANCE
+----------------------------------------------------------------------------------------
+Diabetic eye disease—principally Diabetic Retinopathy (DR) and Diabetic Macular Edema (DME)—
+is the leading cause of preventable blindness worldwide among working-age adults.
+
+* The Clinical Bottleneck: Early retinal lesions (microaneurysms, hemorrhages, hard exudates)
+  are asymptomatic. By the time visual acuity drops, irreversible tissue necrosis has 
+  often occurred. There is a critical shortage of vitreoretinal ophthalmologists relative 
+  to the diabetic population.
+* Our Solution: RetinaXAI is an end-to-end, explainable deep learning decision-support 
+  system that processes single-field digital fundus photographs to simultaneously:
+  1. Grade 5-stage DR severity (Grade 0: No DR to Grade 4: Proliferative DR).
+  2. Detect binary DME risk (0: No DME vs. 1: DME Present / Vision-Threatening).
+  3. Generate lesion-level visual attention heatmaps via Grad-CAM.
+  4. Formulate safety-first clinical triage urgency recommendations (Routine 12-month 
+     checkup, 3-6 month monitoring, or urgent < 2-4 week referral).
+
+
+2. COMPLETE INVENTORY OF TECHNOLOGIES & TOOLS USED ("THINGS USED")
+----------------------------------------------------------------------------------------
+- Language: Python 3.13 (64-bit native Windows environment)
+- Deep Learning: PyTorch 2.x (CPU/CUDA)
+- Pretrained Models Hub: timm (PyTorch Image Models v1.0.15)
+- CNN Backbone: EfficientNet-B3 (pretrained on ImageNet, 1536-dim pooled representation)
+- Computer Vision: OpenCV (cv2 v4.10.x) & Pillow (PIL v11.2.1)
+- Preprocessing Algorithms: 
+  * Ben Graham local color normalization (4 * img - 4 * blur + 128)
+  * Resolution-adaptive Gaussian blur sigma (sigma = max(1.0, min(H, W) / 380))
+  * Circular retinal aperture masking & black border cropping
+  * CLAHE (Contrast Limited Adaptive Histogram Equalization)
+- Explainable AI (XAI): Grad-CAM hooked at backbone.conv_head (7x7 feature maps)
+- Evaluation Metrics: scikit-learn v1.6.1 (Quadratic Weighted Kappa, ROC-AUC, Precision, Recall, F1)
+- Data Manipulation: pandas v2.2.x & numpy v2.2.x
+- Web Dashboard: Streamlit v1.42.x (doctor-facing clinical UI with Grad-CAM colorbars)
+- Data Ingestion: Kaggle API (kaggle CLI authenticated via access token)
+- Presentation Engine: python-pptx v1.0.2 (automated 16:9 widescreen PPT generation)
+- Storage Architecture: NTFS Directory Junctions (zero-redundancy linking)
+
+
+3. DATASET ARCHITECTURE & DATA INTEGRITY VERIFICATION
+----------------------------------------------------------------------------------------
+All synthetic placeholders, dummy sets, and fake checkpoints were permanently purged.
+The system operates exclusively on the authentic IDRiD clinical cohort:
+
+* Camera / Acquisition: 50 degree Field-of-View Kowa VX-10alpha Digital Fundus Camera
+* Resolution: Ultra-High Definition 4288 x 2848 pixels
+* Total Clinical Images: 1,548 authentic patient scans
+  - Official Training Cohort: 1,239 images (Stratified: 1,053 train / 186 validation)
+  - Independent Holdout Test Cohort: 309 images (Unseen during optimization/validation)
+* Ground Truth Verification: Certified expert ophthalmologists
+
+Class Distribution across the 1,548 scans:
+- Completely Healthy (Grade 0 & No DME): 504 images (32.6%)
+- Retinopathy Present, but Normal Macula: 162 images (10.5%)
+- Both Retinopathy & Macular Edema Present: 882 images (57.0%)
+- DME without DR: 0 images (0.0% - reflects biological reality that DME requires retinopathy)
+
+
+4. MULTI-TASK DEEP LEARNING ARCHITECTURE
+----------------------------------------------------------------------------------------
+Shared Backbone: EfficientNet-B3 (timm)
+Input Dimensions: (3, 224, 224)
+Extracted Global Features: 1,536 dimensions
+Shared Regularization: Dropout (p = 0.30)
+
+Branch 1 - Diabetic Retinopathy (DR) Staging Head (5 Classes):
+  Linear(1536 -> 256) -> LayerNorm(256) -> SiLU() -> Dropout(p = 0.225) -> Linear(256 -> 5)
+  Loss: CrossEntropyLoss with balanced inverse-frequency class weights:
+        w0 = 0.379, w1 = 2.532, w2 = 0.372, w3 = 0.683, w4 = 1.033
+
+Branch 2 - Diabetic Macular Edema (DME) Detection Head (Binary):
+  Linear(1536 -> 128) -> LayerNorm(128) -> SiLU() -> Dropout(p = 0.225) -> Linear(128 -> 1)
+  Loss: BCEWithLogitsLoss with positive penalty weight pos_weight = 0.752
+
+Composite Objective:
+  Loss_total = 0.60 * Loss_DR + 0.40 * Loss_DME
+  Optimizer: AdamW (lr = 3e-4, weight_decay = 1e-4) with CosineAnnealingLR (eta_min = 1e-6)
+
+
+5. MAJOR ENGINEERING BREAKTHROUGHS & BUG RESOLUTIONS
+----------------------------------------------------------------------------------------
+1. Eliminated Synthetic Placeholders:
+   - Problem: Hidden dummy generator in train loop produced fake checkpoints from 30 dummy images.
+   - Solution: Permanently deleted dummy images and labels. Added strict path validation 
+     so training fails loudly rather than falling back to dummy sets.
+
+2. Resolved 100% Grade 2 Class Collapse:
+   - Problem: Unweighted CrossEntropy on imbalanced IDRiD data caused model to predict 
+     Grade 2 for 100% of cases.
+   - Solution: Applied balanced inverse-frequency class weights (Grade 1 penalized at 2.532).
+     Restored balanced diagonal predictions across all 5 classes.
+
+3. Fixed BatchNorm1d Logit Explosion on Uploads:
+   - Problem: BatchNorm1d in heads tracked training batch statistics; out-of-distribution 
+     uploads produced extreme logits (> +3800), outputting 100% fake confidence.
+   - Solution: Replaced BatchNorm1d with LayerNorm in all heads, normalizing activations 
+     per-instance without batch statistics.
+
+4. Fixed Uploaded 512px Images Hallucinating Grade 4 (PDR):
+   - Problem: Fixed Ben Graham Gaussian blur sigma=10 on 512px web images was 8x too wide, 
+     creating severe contrast ringing that the CNN mistook for neovascularization.
+   - Solution: Scaled blur sigma dynamically: sigma = max(1.0, min(H, W) / 380).
+     Uploaded 512px healthy scan flipped from Grade 4 (90.4%) -> Grade 0 (90.08% conf).
+
+5. Solved IDRiD Duplicate Filename Confusion:
+   - Problem: IDRiD restarted indexing from 0001 in both Train and Test sets.
+   - Solution: Added cohort toggle and official Ground Truth badges ([GT: DR x, DME y]) 
+     directly in the app.
+
+
+6. VERIFIED CLINICAL EVALUATION METRICS (309 UNSEEN HOLDOUT SCANS)
+----------------------------------------------------------------------------------------
+Evaluated with outputs/checkpoints/best_model.pth on the 309 independent test scans:
+
+A. Diabetic Retinopathy (DR) 5-Class Confusion Matrix:
+Rows = Actual Ground Truth [0..4]  |  Columns = Predicted Grade [0..4]
+
+               Pred 0    Pred 1    Pred 2    Pred 3    Pred 4    Row Sum (Actual Total)
+Actual 0  [      61        20        19         0         2   ]   = 102
+Actual 1  [      10         4         1         0         0   ]   =  15
+Actual 2  [      15         2        53        11        15   ]   =  96
+Actual 3  [       6         0        10        29        12   ]   =  57
+Actual 4  [       0         0        19         5        15   ]   =  39
+Col Sums:        92        26       102        45        44       Total = 309
+
+DR Metric Verification:
+- Overall 5-Class Accuracy: Trace / 309 = (61 + 4 + 53 + 29 + 15) / 309 = 162 / 309 = 52.43%
+- Quadratic Weighted Kappa (QWK): 0.6452 (Substantial clinical agreement)
+- Referable DR (Grades 2-4) Sensitivity: 169 / 192 = 88.02%
+- Any Retinopathy (Grades 1-4) Sensitivity: 176 / 207 = 85.02%
+- Sight-Threatening DR (Grades 3-4) Sensitivity: 61 / 96 = 63.54% (93.75% caught as any DR)
+- Exact Grade 4 (PDR) Sensitivity: 15 / 39 = 38.46% (0 cases missed as healthy)
+
+Primary Model Limitation:
+"The model reliably detects disease presence (85.02% Any DR sensitivity, 88.02% Referable DR 
+sensitivity), but frequently under-stages severe cases (Grade 4 -> Grade 2 in 48.72% of cases, 
+yielding a 38.46% Grade 4 sensitivity), which is primarily attributed to limited training 
+data at the severe end of the class distribution (only 147 Grade 4 samples out of 1,239 
+total images in the official training cohort, representing 11.86%)."
+
+B. Diabetic Macular Edema (DME) Binary Confusion Matrix:
+Rows = Actual Ground Truth  |  Columns = Predicted Class
+
+                       Predicted No DME (0)   Predicted DME Present (1)   Total Actual
+Actual No DME  (0) [           117                       18            ]     135
+Actual Present (1) [            26                      148            ]     174
+Total Predicted                143                      166                  309
+
+DME Metric Verification:
+- True Positives (TP): 148   |   True Negatives (TN): 117
+- False Positives (FP): 18   |   False Negatives (FN): 26
+- Binary Accuracy: (148 + 117) / 309 = 265 / 309 = 85.76%
+- Precision (PPV): 148 / 166 = 89.16%
+- Recall (Sensitivity): 148 / 174 = 85.06%
+- Specificity: 117 / 135 = 86.67%
+- F1-Score: 2 * (Prec * Rec) / (Prec + Rec) = 0.8706
+- ROC-AUC: 0.9244 (Area under ROC curve across all thresholds)
+
+
+7. CLINICAL DECISION SUPPORT WEB APPLICATION (STREAMLIT)
+----------------------------------------------------------------------------------------
+Running live at http://localhost:8501:
+1. Safety-First Referral Triage Engine:
+   Computes Cumulative Referral Risk: P(Any Retinopathy) = 1.0 - P(Grade 0).
+   Replaces naive argmax to flag borderline microvascular damage and reduce false negatives.
+2. Clinical Triage Policy Toggle:
+   - Screening Mode (Ultra-Low False Negatives - Default): Thresholds tau_DR = 30%, tau_DME = 35%
+   - Balanced Clinical Mode: Thresholds tau = 45%
+   - High Specificity Mode: Thresholds tau = 60%
+3. Cross-Task Safety Synergy:
+   If DME is detected (P >= 35%), triage risk is automatically escalated to HIGH RISK.
+4. Grad-CAM Visual Heatmap Legend:
+   Continuous colorbar (0.0 to 1.0) with clinical interpretations:
+   - Red/Orange (0.8 - 1.0): Critical Pathological Hotspots (Microaneurysms, Hemorrhages, Exudates)
+   - Yellow/Green (0.4 - 0.7): Perilesional transition zones and vascular context
+   - Blue/Navy (0.0 - 0.3): Normal retinal parenchyma
+5. Transparent Ground-Truth Browser:
+   Enables side-by-side comparison with official ophthalmologist ground truths for all 309 
+   test scans, 1,239 training scans, or uploaded patient scans.
+
+
+8. DELIVERABLE ARTIFACTS
+----------------------------------------------------------------------------------------
+- Best Model Checkpoint: outputs/checkpoints/best_model.pth (136.3 MB)
+- Verified Metrics Report (Markdown): outputs/figures/final_metrics_report.md
+- Master Progress Report (Text): outputs/project_progress_report.txt (and PROJECT_PROGRESS_REPORT.txt)
+- PowerPoint Presentation (11 Slides, 16:9): outputs/RetinaXAI_Presentation.pptx (51.9 KB)
+- Interactive Dashboard: src/app.py (Streamlit)
+- Training Pipeline: src/train.py
+- Inference & Grad-CAM Exporter: src/infer.py
+- Preprocessing & Clinical Rules Engine: src/utils.py
+========================================================================================
