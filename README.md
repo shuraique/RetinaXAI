@@ -1,4 +1,6 @@
-# 👁️ RetinaXAI: Explainable Multi-Task AI System for DR & DME Screening
+<div align="center">
+
+<img src="retina-hero.svg" alt="RetinaXAI: a stylised retina inside a rotating dial" width="100%"/>
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c.svg)](https://pytorch.org/)
@@ -6,11 +8,15 @@
 [![XAI](https://img.shields.io/badge/Explainability-Grad--CAM-yellow.svg)](https://github.com/jacobgil/pytorch-grad-cam)
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B.svg)](https://streamlit.io/)
 
+</div>
+
+<img src="retina-titlecard.svg" alt="RetinaXAI: explainable screening for DR and DME" width="100%"/>
+
+<img src="retina-h-about.svg" alt="About" width="100%"/>
+
 **RetinaXAI** is an Explainable Multi-Task Deep Learning decision-support platform designed for comprehensive diabetic eye screening. It processes color retinal fundus photographs to simultaneously classify **Diabetic Retinopathy (DR)** severity across 5 clinical grades and detect the presence of **Diabetic Macular Edema (DME)**, accompanied by **lesion-aware Grad-CAM heatmaps** and an actionable clinical triage report.
 
----
-
-## 📌 Project Overview & Clinical Context
+> **Note:** RetinaXAI is an academic decision-support project. It is not a certified medical device and does not replace an ophthalmologist's examination.
 
 Diabetic Retinopathy (DR) and Diabetic Macular Edema (DME) are the leading causes of preventable blindness among working-age adults globally. Over 537 million people live with diabetes, and approximately 1 in 3 develops retinopathy. Over **80% of vision loss is preventable** with timely detection and intervention.
 
@@ -19,7 +25,11 @@ Diabetic Retinopathy (DR) and Diabetic Macular Edema (DME) are the leading cause
 2. **Black-Box Predictions**: Standard deep neural networks do not explain why a patient is graded severe vs. mild, impeding clinical adoption by ophthalmologists.
 3. **Absence of Actionable Clinical Outputs**: Raw class probabilities lack risk stratification, urgency timelines, and targeted clinical recommendations for non-specialist clinicians.
 
-### RetinaXAI Solution Architecture
+
+<img src="retina-divider.svg" alt="" width="100%"/>
+
+<img src="retina-h-architecture.svg" alt="Architecture" width="100%"/>
+
 - **Shared Multi-Task Backbone**: An EfficientNet (e.g., EfficientNet-B3) pretrained on ImageNet extracts shared representations of retinal vasculature, microaneurysms, and exudates.
 - **Dual Diagnostic Heads**:
   - **DR Head**: 5-class ordinal classification (No DR, Mild NPDR, Moderate NPDR, Severe NPDR, Proliferative DR).
@@ -28,9 +38,8 @@ Diabetic Retinopathy (DR) and Diabetic Macular Edema (DME) are the leading cause
 - **Clinical Decision Engine**: Stratifies cases into **Low / Medium / High Risk**, provides natural-language clinical findings, and delivers actionable ophthalmology referral recommendations.
 - **Doctor-Facing Web App**: Interactive Streamlit interface designed for clinical workflows.
 
----
 
-## 📂 Folder Structure
+<img src="retina-h-structure.svg" alt="Folder structure" width="100%"/>
 
 ```text
 retinaxai/
@@ -46,7 +55,9 @@ retinaxai/
 │   ├── gradcam.py                 # Dual-task Grad-CAM heatmap generator & multi-panel visualizer
 │   ├── train.py                   # Multi-task training loop with joint loss, QWK tracking & checkpointing
 │   ├── infer.py                   # Single/batch inference pipeline + Clinical Decision Support report
-│   └── app.py                     # Interactive Streamlit doctor-facing clinical decision support app
+│   ├── app.py                     # Interactive Streamlit doctor-facing clinical decision support app
+│   ├── server.py                  # Medical imaging workstation server
+│   └── web/                       # Workstation front end
 ├── notebooks/
 │   └── 01_eda.ipynb               # Exploratory Data Analysis & retinal preprocessing visualizer
 ├── outputs/
@@ -58,9 +69,8 @@ retinaxai/
 └── README.md                      # Complete project documentation
 ```
 
----
 
-## 🛠️ Environment Setup & Installation
+<img src="retina-h-setup.svg" alt="Setup" width="100%"/>
 
 ### 1. Prerequisites
 - Python 3.10, 3.11, 3.12, or 3.13 (64-bit)
@@ -99,9 +109,8 @@ Libraries included:
 - `streamlit`: Doctor-facing interactive web application
 - `tqdm`: Training and inference progress monitoring
 
----
 
-## 📊 Dataset Preparation (IDRiD)
+<img src="retina-h-dataset.svg" alt="Dataset" width="100%"/>
 
 RetinaXAI is built natively around the benchmark **IDRiD (Indian Diabetic Retinopathy Image Dataset)**:
 - **Challenge**: Diabetic Retinopathy: Segmentation and Grading
@@ -127,9 +136,8 @@ The CSV must contain at least:
 
 > **Note**: If `data/raw/labels.csv` is not present, running `src/train.py --dry_run` or `notebooks/01_eda.ipynb` will **automatically generate a synthetic fundus dataset** with simulated retinal circles, optic discs, blood vessels, microaneurysms, and exudates so you can test the entire pipeline immediately!
 
----
 
-## 🚀 How to Run Each Script
+<img src="retina-h-run.svg" alt="How to run" width="100%"/>
 
 Ensure the virtual environment is activated (`.\.venv\Scripts\activate` on Windows).
 
@@ -234,7 +242,7 @@ streamlit run src/app.py
 
 ---
 
-### 4. Exploratory Data Analysis (`notebooks/01_eda.ipynb`)
+### 5. Exploratory Data Analysis (`notebooks/01_eda.ipynb`)
 
 Launch Jupyter to explore data distributions and fundus preprocessing:
 ```powershell
@@ -242,9 +250,8 @@ jupyter notebook notebooks/01_eda.ipynb
 ```
 *Visualizes label distributions, class proportions, DR vs DME co-occurrence heatmaps, and side-by-side filtering comparisons.*
 
----
 
-## 🏥 Clinical Decision-Support & Triage Rubric
+<img src="retina-h-triage.svg" alt="Triage rubric" width="100%"/>
 
 | DR Severity Grade | DME Status | Clinical Risk Level | Urgency / Follow-Up | Clinical Actions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -255,20 +262,21 @@ jupyter notebook notebooks/01_eda.ipynb
 | **Grade 4**: Proliferative DR | Any | 🔴 **HIGH RISK** | Urgent (< 2–4 weeks) | Urgent vitreoretinal referral. Evaluate for Panretinal Photocoagulation (PRP) and vitrectomy. |
 | Any Grade (0–4) | **DME Present** | 🔴 **HIGH RISK** | Urgent (< 2–4 weeks) | Urgent retina specialist referral. Assess for intravitreal Anti-VEGF injections / macular laser. |
 
----
 
-## 📈 Evaluation Metrics
+<img src="retina-h-metrics.svg" alt="Evaluation metrics" width="100%"/>
 
 - **Quadratic Weighted Kappa (QWK)**: Measures agreement between predicted and true DR grades, penalizing larger ordinal grading errors quadratically (the benchmark metric in clinical DR trials).
 - **Multi-Task Loss**: Joint objective $\mathcal{L}_{total} = \lambda_{DR} \mathcal{L}_{CE} + \lambda_{DME} \mathcal{L}_{BCE}$.
 - **Area Under ROC Curve (ROC-AUC)**: Evaluates DME discrimination sensitivity vs. specificity.
 - **F1 Score, Sensitivity, and Specificity**: Tracks diagnostic balance across minority severe classes.
 
----
 
-## 👥 Contributors & Acknowledgements
+<img src="retina-h-team.svg" alt="Team" width="100%"/>
 
 - **Project**: RetinaXAI (Explainable AI-Based Detection of DR & DME)
 - **Institution**: Anjuman Institute of Technology & Management (AITM), Department of Computer Science & Engineering
 - **Guide**: Mr. Affan
 - **Team Members**: Shahzan (2AB23CD011), Shuraiq (2AB23CD018), Rayan (2AB23CD022), Raqi (2AB23CD021)
+
+
+<img src="retina-footer.svg" alt="RetinaXAI. Thanks for visiting." width="100%"/>
