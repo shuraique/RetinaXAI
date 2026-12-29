@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="retina-hero.svg" alt="RetinaXAI: an animated scan of a stylised retina" width="100%"/>
+<img src="retinaxai-01-hero.svg" alt="RetinaXAI: an animated scan of a stylised retina" width="100%"/>
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c.svg)](https://pytorch.org/)
@@ -10,20 +10,20 @@
 
 </div>
 
-<img src="retina-titlecard.svg" alt="RetinaXAI: explainable screening for DR and DME" width="100%"/>
+<img src="retinaxai-02-titlecard.svg" alt="RetinaXAI: explainable screening for DR and DME" width="100%"/>
 
 <table>
 <tr>
-<td width="50%"><img src="retina-poster-screen.svg" alt="Screen" width="100%"/></td>
-<td width="50%"><img src="retina-poster-explain.svg" alt="Explain" width="100%"/></td>
+<td width="50%"><img src="retinaxai-03-poster-screen.svg" alt="Screen" width="100%"/></td>
+<td width="50%"><img src="retinaxai-04-poster-explain.svg" alt="Explain" width="100%"/></td>
 </tr>
 <tr>
-<td width="50%"><img src="retina-poster-triage.svg" alt="Triage" width="100%"/></td>
-<td width="50%"><img src="retina-poster-languages.svg" alt="Six languages" width="100%"/></td>
+<td width="50%"><img src="retinaxai-05-poster-triage.svg" alt="Triage" width="100%"/></td>
+<td width="50%"><img src="retinaxai-06-poster-languages.svg" alt="Six languages" width="100%"/></td>
 </tr>
 </table>
 
-<img src="retina-h-about.svg" alt="About" width="100%"/>
+<img src="retinaxai-07-header-about.svg" alt="About" width="100%"/>
 
 **RetinaXAI** is an Explainable Multi-Task Deep Learning decision-support platform designed for comprehensive diabetic eye screening. It processes color retinal fundus photographs to simultaneously classify **Diabetic Retinopathy (DR)** severity across 5 clinical grades and detect the presence of **Diabetic Macular Edema (DME)**, accompanied by **lesion-aware Grad-CAM heatmaps** and an actionable clinical triage report.
 
@@ -37,9 +37,9 @@ Diabetic Retinopathy (DR) and Diabetic Macular Edema (DME) are the leading cause
 3. **Absence of Actionable Clinical Outputs**: Raw class probabilities lack risk stratification, urgency timelines, and targeted clinical recommendations for non-specialist clinicians.
 
 
-<img src="retina-divider.svg" alt="" width="100%"/>
+<img src="retinaxai-08-divider.svg" alt="" width="100%"/>
 
-<img src="retina-h-architecture.svg" alt="Architecture" width="100%"/>
+<img src="retinaxai-09-header-architecture.svg" alt="Architecture" width="100%"/>
 
 - **Shared Multi-Task Backbone**: An EfficientNet (e.g., EfficientNet-B3) pretrained on ImageNet extracts shared representations of retinal vasculature, microaneurysms, and exudates.
 - **Dual Diagnostic Heads**:
@@ -50,11 +50,11 @@ Diabetic Retinopathy (DR) and Diabetic Macular Edema (DME) are the leading cause
 - **Doctor-Facing Web App**: Interactive Streamlit interface designed for clinical workflows.
 
 
-<img src="retina-pipeline.svg" alt="Pipeline from fundus image to clinical report" width="100%"/>
+<img src="retinaxai-10-pipeline.svg" alt="Pipeline from fundus image to clinical report" width="100%"/>
 
-<img src="retina-gradcam.svg" alt="Illustration of Grad-CAM heatmaps" width="100%"/>
+<img src="retinaxai-11-gradcam.svg" alt="Illustration of Grad-CAM heatmaps" width="100%"/>
 
-<img src="retina-h-structure.svg" alt="Folder structure" width="100%"/>
+<img src="retinaxai-12-header-structure.svg" alt="Folder structure" width="100%"/>
 
 ```text
 retinaxai/
@@ -85,9 +85,9 @@ retinaxai/
 ```
 
 
-<img src="retina-divider.svg" alt="" width="100%"/>
+<img src="retinaxai-08-divider.svg" alt="" width="100%"/>
 
-<img src="retina-h-setup.svg" alt="Setup" width="100%"/>
+<img src="retinaxai-13-header-setup.svg" alt="Setup" width="100%"/>
 
 ### 1. Prerequisites
 - Python 3.10, 3.11, 3.12, or 3.13 (64-bit)
@@ -127,9 +127,9 @@ Libraries included:
 - `tqdm`: Training and inference progress monitoring
 
 
-<img src="retina-divider.svg" alt="" width="100%"/>
+<img src="retinaxai-08-divider.svg" alt="" width="100%"/>
 
-<img src="retina-h-dataset.svg" alt="Dataset" width="100%"/>
+<img src="retinaxai-14-header-dataset.svg" alt="Dataset" width="100%"/>
 
 RetinaXAI is built natively around the benchmark **IDRiD (Indian Diabetic Retinopathy Image Dataset)**:
 - **Challenge**: Diabetic Retinopathy: Segmentation and Grading
@@ -156,9 +156,9 @@ The CSV must contain at least:
 > **Note**: If `data/raw/labels.csv` is not present, running `src/train.py --dry_run` or `notebooks/01_eda.ipynb` will **automatically generate a synthetic fundus dataset** with simulated retinal circles, optic discs, blood vessels, microaneurysms, and exudates so you can test the entire pipeline immediately!
 
 
-<img src="retina-grades.svg" alt="Illustration of the five DR grades" width="100%"/>
+<img src="retinaxai-15-grades.svg" alt="Illustration of the five DR grades" width="100%"/>
 
-<img src="retina-h-run.svg" alt="How to run" width="100%"/>
+<img src="retinaxai-16-header-run.svg" alt="How to run" width="100%"/>
 
 Ensure the virtual environment is activated (`.\.venv\Scripts\activate` on Windows).
 
@@ -272,9 +272,9 @@ jupyter notebook notebooks/01_eda.ipynb
 *Visualizes label distributions, class proportions, DR vs DME co-occurrence heatmaps, and side-by-side filtering comparisons.*
 
 
-<img src="retina-h-triage.svg" alt="Triage rubric" width="100%"/>
+<img src="retinaxai-17-header-triage.svg" alt="Triage rubric" width="100%"/>
 
-<img src="retina-risk.svg" alt="Three triage levels" width="100%"/>
+<img src="retinaxai-18-risk.svg" alt="Three triage levels" width="100%"/>
 
 | DR Severity Grade | DME Status | Clinical Risk Level | Urgency / Follow-Up | Clinical Actions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -286,9 +286,9 @@ jupyter notebook notebooks/01_eda.ipynb
 | Any Grade (0–4) | **DME Present** | 🔴 **HIGH RISK** | Urgent (< 2–4 weeks) | Urgent retina specialist referral. Assess for intravitreal Anti-VEGF injections / macular laser. |
 
 
-<img src="retina-divider.svg" alt="" width="100%"/>
+<img src="retinaxai-08-divider.svg" alt="" width="100%"/>
 
-<img src="retina-h-metrics.svg" alt="Evaluation metrics" width="100%"/>
+<img src="retinaxai-19-header-metrics.svg" alt="Evaluation metrics" width="100%"/>
 
 - **Quadratic Weighted Kappa (QWK)**: Measures agreement between predicted and true DR grades, penalizing larger ordinal grading errors quadratically (the benchmark metric in clinical DR trials).
 - **Multi-Task Loss**: Joint objective $\mathcal{L}_{total} = \lambda_{DR} \mathcal{L}_{CE} + \lambda_{DME} \mathcal{L}_{BCE}$.
@@ -296,7 +296,7 @@ jupyter notebook notebooks/01_eda.ipynb
 - **F1 Score, Sensitivity, and Specificity**: Tracks diagnostic balance across minority severe classes.
 
 
-<img src="retina-h-team.svg" alt="Team" width="100%"/>
+<img src="retinaxai-20-header-team.svg" alt="Team" width="100%"/>
 
 - **Project**: RetinaXAI (Explainable AI-Based Detection of DR & DME)
 - **Institution**: Anjuman Institute of Technology & Management (AITM), Department of Computer Science & Engineering
@@ -304,4 +304,4 @@ jupyter notebook notebooks/01_eda.ipynb
 - **Team Members**: Shahzan (2AB23CD011), Shuraiq (2AB23CD018), Rayan (2AB23CD022), Raqi (2AB23CD021)
 
 
-<img src="retina-footer.svg" alt="RetinaXAI. Thanks for visiting." width="100%"/>
+<img src="retinaxai-21-footer.svg" alt="RetinaXAI. Thanks for visiting." width="100%"/>
