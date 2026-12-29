@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="retina-hero.svg" alt="RetinaXAI: a stylised retina inside a rotating dial" width="100%"/>
+<img src="retina-hero.svg" alt="RetinaXAI: an animated scan of a stylised retina" width="100%"/>
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c.svg)](https://pytorch.org/)
@@ -11,6 +11,17 @@
 </div>
 
 <img src="retina-titlecard.svg" alt="RetinaXAI: explainable screening for DR and DME" width="100%"/>
+
+<table>
+<tr>
+<td width="50%"><img src="retina-poster-screen.svg" alt="Screen" width="100%"/></td>
+<td width="50%"><img src="retina-poster-explain.svg" alt="Explain" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%"><img src="retina-poster-triage.svg" alt="Triage" width="100%"/></td>
+<td width="50%"><img src="retina-poster-languages.svg" alt="Six languages" width="100%"/></td>
+</tr>
+</table>
 
 <img src="retina-h-about.svg" alt="About" width="100%"/>
 
@@ -38,6 +49,10 @@ Diabetic Retinopathy (DR) and Diabetic Macular Edema (DME) are the leading cause
 - **Clinical Decision Engine**: Stratifies cases into **Low / Medium / High Risk**, provides natural-language clinical findings, and delivers actionable ophthalmology referral recommendations.
 - **Doctor-Facing Web App**: Interactive Streamlit interface designed for clinical workflows.
 
+
+<img src="retina-pipeline.svg" alt="Pipeline from fundus image to clinical report" width="100%"/>
+
+<img src="retina-gradcam.svg" alt="Illustration of Grad-CAM heatmaps" width="100%"/>
 
 <img src="retina-h-structure.svg" alt="Folder structure" width="100%"/>
 
@@ -69,6 +84,8 @@ retinaxai/
 └── README.md                      # Complete project documentation
 ```
 
+
+<img src="retina-divider.svg" alt="" width="100%"/>
 
 <img src="retina-h-setup.svg" alt="Setup" width="100%"/>
 
@@ -110,6 +127,8 @@ Libraries included:
 - `tqdm`: Training and inference progress monitoring
 
 
+<img src="retina-divider.svg" alt="" width="100%"/>
+
 <img src="retina-h-dataset.svg" alt="Dataset" width="100%"/>
 
 RetinaXAI is built natively around the benchmark **IDRiD (Indian Diabetic Retinopathy Image Dataset)**:
@@ -136,6 +155,8 @@ The CSV must contain at least:
 
 > **Note**: If `data/raw/labels.csv` is not present, running `src/train.py --dry_run` or `notebooks/01_eda.ipynb` will **automatically generate a synthetic fundus dataset** with simulated retinal circles, optic discs, blood vessels, microaneurysms, and exudates so you can test the entire pipeline immediately!
 
+
+<img src="retina-grades.svg" alt="Illustration of the five DR grades" width="100%"/>
 
 <img src="retina-h-run.svg" alt="How to run" width="100%"/>
 
@@ -253,6 +274,8 @@ jupyter notebook notebooks/01_eda.ipynb
 
 <img src="retina-h-triage.svg" alt="Triage rubric" width="100%"/>
 
+<img src="retina-risk.svg" alt="Three triage levels" width="100%"/>
+
 | DR Severity Grade | DME Status | Clinical Risk Level | Urgency / Follow-Up | Clinical Actions |
 | :--- | :--- | :--- | :--- | :--- |
 | **Grade 0**: No DR | No DME | 🟢 **LOW RISK** | Routine (12 months) | Annual comprehensive dilated eye examination. Maintain optimal glycemic and BP control. |
@@ -262,6 +285,8 @@ jupyter notebook notebooks/01_eda.ipynb
 | **Grade 4**: Proliferative DR | Any | 🔴 **HIGH RISK** | Urgent (< 2–4 weeks) | Urgent vitreoretinal referral. Evaluate for Panretinal Photocoagulation (PRP) and vitrectomy. |
 | Any Grade (0–4) | **DME Present** | 🔴 **HIGH RISK** | Urgent (< 2–4 weeks) | Urgent retina specialist referral. Assess for intravitreal Anti-VEGF injections / macular laser. |
 
+
+<img src="retina-divider.svg" alt="" width="100%"/>
 
 <img src="retina-h-metrics.svg" alt="Evaluation metrics" width="100%"/>
 
